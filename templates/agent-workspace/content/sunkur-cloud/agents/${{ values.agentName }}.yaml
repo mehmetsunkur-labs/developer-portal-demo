@@ -1,0 +1,32 @@
+apiVersion: example.com/v1alpha1
+kind: AgentWorkspace
+metadata:
+  name: ${{ values.agentName | dump }}
+spec:
+  displayName: ${{ values.displayName | dump }}
+  env: dev
+  namespace: piksar-agents
+  workspaceName: ${{ (values.agentName + "-workspace") | dump }}
+  applicationName: ${{ (values.agentName + "-workspace") | dump }}
+  manifestsPath: ${{ ("k8s/apps/" + values.agentName + "-workspace/manifests") | dump }}
+  identity:
+    username: ${{ values.agentName | dump }}
+    giteaTokenSecretName: ${{ (values.agentName + "-gitea-token") | dump }}
+    gitUserName: ${{ values.displayName | dump }}
+    gitUserEmail: ${{ (values.agentName + "@example.com") | dump }}
+  image:
+    repository: ${{ values.imageRepository | dump }}
+    tag: ${{ values.imageTag | dump }}
+    pullPolicy: IfNotPresent
+  storage:
+    size: ${{ values.storageSize | dump }}
+    storageClassName: local-path
+  ingress:
+    codeHostname: ${{ values.codeHostname | dump }}
+    vncHostname: ${{ values.vncHostname | dump }}
+  resources:
+    requests:
+      cpu: ${{ values.requestCpu | dump }}
+      memory: ${{ values.requestMemory | dump }}
+    limits:
+      memory: ${{ values.limitMemory | dump }}

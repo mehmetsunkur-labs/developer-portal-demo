@@ -1,0 +1,122 @@
+app:
+  title: Piksar Portal
+  baseUrl: http://localhost:3000
+  packages: all
+  keycloakBaseUrl: https://example.com
+  extensions:
+    - page:catalog:
+        config:
+          path: /
+
+organization:
+  name: Piksar
+
+backend:
+  auth:
+    keys:
+      - secret: ${PORTAL_BACKEND_SECRET}
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+  # Read-only knowledge base for MCP clients. The mcpActions server filter
+  # below narrows the exposed tools to catalog and search lookups.
+  actions:
+    pluginSources:
+      - catalog
+      - search
+
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+
+proxy: {}
+
+techdocs:
+  builder: 'local'
+  generator:
+    runIn: 'docker'
+  publisher:
+    type: 'local'
+
+auth:
+  environment: development
+  providers:
+    guest: {}
+    oidc:
+      development:
+        metadataUrl: https://example.com/realms/piksar/.well-known/openid-configuration
+        clientId: ${KEYCLOAK_CLIENT_ID}
+        clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+        prompt: auto
+
+scaffolder: {}
+
+catalog:
+  providers:
+    keycloakOrg:
+      default:
+        baseUrl: https://example.com
+        loginRealm: piksar
+        realm: piksar
+        clientId: ${KEYCLOAK_CLIENT_ID}
+        clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }
+          initialDelay: { seconds: 15 }
+    github:
+      piksar-ai:
+        organization: piksar-ai
+        catalogPath: /catalog-info.yaml
+        filters:
+          branch: main
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+  rules:
+    - allow: [Component, System, API, Resource, Location, User, Group, Template]
+  locations:
+    - type: url
+      target: https://github.com/piksar-ai/developer-portal-demo/blob/main/catalog-info.yaml
+    - type: url
+      target: https://github.com/piksar-ai/cloud-platform-demo/blob/main/catalog-info.yaml
+
+kubernetes: {}
+
+permission:
+  enabled: true
+
+mcpActions:
+  name: 'Piksar AI Platform'
+  description: >-
+    Read-only knowledge interface to the Piksar AI platform catalog and
+    engineering documentation across the piksar-ai GitHub organization.
+  # Named server, exposed at /api/mcp-actions/v1/piksar-ai. The include filter
+  # is an explicit read-only allow-list; mutating scaffolder/auth actions are
+  # excluded by omission.
+  servers:
+    piksar-ai:
+      name: 'Piksar AI Platform Catalog & Docs'
+      description: >-
+        Explore Piksar AI repositories, portal components, ownership,
+        relationships, and searchable TechDocs.
+      filter:
+        include:
+          - id: 'catalog:query-catalog-entities'
+          - id: 'catalog:get-catalog-entity'
+          - id: 'catalog:get-catalog-model-description'
+          - id: 'catalog:validate-entity'
+          - id: 'search:query'

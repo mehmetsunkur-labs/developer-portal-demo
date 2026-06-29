@@ -1,0 +1,12 @@
+apiVersion: example.com/v1alpha1
+kind: AgentIdentity
+metadata:
+  name: ${{ values.agentName | dump }}
+spec:
+  displayName: ${{ values.displayName | dump }}
+  description: ${{ values.description | dump }}
+  realm: piksar
+  groups:
+    - agents
+  roles:
+    - push-agent-commits

@@ -1,0 +1,14 @@
+apiVersion: example.com/v1alpha1
+kind: CredentialBinding
+metadata:
+  name: ${{ (values.agentName + "-gitea") | dump }}
+spec:
+  realm: piksar
+  subject: agent:${{ values.agentName }}
+  provider: gitea
+  secretRef:
+    backend: ansible-vault
+    repo: piksar-ai/cloud-platform-demo
+    name: ${{ (values.agentName + "-gitea-token") | dump }}
+  allowedActions:
+    - push-agent-commits

@@ -1,0 +1,19 @@
+apiVersion: example.com/v1alpha1
+kind: Person
+metadata:
+  name: ${{ values.uid }}
+spec:
+  username: ${{ values.username }}
+  displayName: ${{ values.displayName }}
+  title: ${{ values.title }}
+  department: ${{ values.department }}
+{%- if values.email %}
+  email: ${{ values.email }}
+{%- endif %}
+{%- if values.manager %}
+  manager: ${{ values.manager }}
+{%- endif %}
+{%- if values.githubUsername %}
+  accounts:
+    github: ${{ values.githubUsername }}
+{%- endif %}

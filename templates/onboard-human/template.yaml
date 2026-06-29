@@ -1,0 +1,104 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: piksar-human-identity
+  title: Piksar Human Identity
+  description: Opens a GitHub pull request to onboard a person into the Piksar org model.
+  tags:
+    - piksar
+    - identity
+    - onboarding
+spec:
+  owner: user:default/sunkur
+  type: service
+
+  parameters:
+    - title: Person
+      required:
+        - uid
+        - username
+        - displayName
+        - title
+        - department
+      properties:
+        uid:
+          title: UID
+          type: string
+          description: Lowercase kebab-case identifier, for example kate-venison.
+          pattern: '^[a-z][a-z0-9-]*[a-z0-9]$'
+          ui:autofocus: true
+        username:
+          title: Username
+          type: string
+          description: Login name in firstname.lastname format, for example kate.venison.
+          pattern: '^[a-z][a-z0-9]*\.[a-z][a-z0-9]*$'
+        displayName:
+          title: Display Name
+          type: string
+          description: Full name as it appears in the directory.
+        title:
+          title: Job Title
+          type: string
+          description: Role or position, for example Software Engineer.
+        department:
+          title: Department
+          type: string
+          description: Organisational department, for example Engineering.
+        email:
+          title: Email
+          type: string
+          format: email
+          description: Work email address (optional).
+        manager:
+          title: Manager UID
+          type: string
+          description: UID of the person's manager in the org model (optional).
+          pattern: '^[a-z][a-z0-9-]*[a-z0-9]$'
+        githubUsername:
+          title: GitHub Username
+          type: string
+          description: GitHub account name for the person (optional).
+
+  steps:
+    - id: fetch
+      name: Render person file
+      action: fetch:template
+      input:
+        url: ./content
+        values:
+          uid: ${{ parameters.uid }}
+          username: ${{ parameters.username }}
+          displayName: ${{ parameters.displayName }}
+          title: ${{ parameters.title }}
+          department: ${{ parameters.department }}
+          email: ${{ parameters.email }}
+          manager: ${{ parameters.manager }}
+          githubUsername: ${{ parameters.githubUsername }}
+
+    - id: pullRequest
+      name: Open onboarding pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=piksar-ai&repo=cloud-platform-demo
+        title: Onboard ${{ parameters.displayName }}
+        branchName: onboard-human/${{ parameters.uid }}
+        description: |
+          Adds the Git-authored Person record for `${{ parameters.uid }}`.
+
+          After merge, Jenkins will automatically:
+          1. Run `piksar org validate`
+          2. Create the LDAP account via `piksar org ldap apply`
+          3. Sync Keycloak groups via `piksar org keycloak apply`
+          4. Provision a personal workspace
+
+          Retrieve the generated initial password with:
+
+          `uv run piksar secrets get ldap-user-${{ parameters.username }}-password`
+        sourcePath: ./sunkur-cloud
+        targetBranchName: main
+        removeSourceBranch: true
+
+  output:
+    links:
+      - title: Person onboarding pull request
+        url: ${{ steps.pullRequest.output.remoteUrl }}

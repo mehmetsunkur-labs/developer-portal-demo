@@ -1,0 +1,35 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: developer-portal-demo
+  description: >
+    Backstage developer portal for the Piksar platform on Sunkur Cloud.
+    Provides software catalog, self-service scaffolding, and platform visibility
+    for the piksar-ai team.
+  annotations:
+    github.com/project-slug: piksar-ai/developer-portal-demo
+    backstage.io/source-location: url:https://github.com/piksar-ai/developer-portal-demo/tree/main
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://example.com
+      title: Piksar Portal (dev)
+      icon: web
+    - url: https://github.com/piksar-ai/developer-portal-demo
+      title: GitHub repository
+      icon: github
+spec:
+  type: service
+  owner: user:default/msunkur
+  lifecycle: experimental
+  partOf: system:default/piksar-cloud-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: developer-portal-demo-scaffolder-templates
+  description: Scaffolder templates owned by the Piksar portal.
+spec:
+  type: url
+  targets:
+    - ./templates/agent-workspace/template.yaml
+    - ./templates/onboard-human/template.yaml
